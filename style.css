@@ -1,0 +1,452 @@
+/* ==========================================================================
+   Design Tokens & System Structural Variables
+   ========================================================================== */
+:root {
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    
+    /* Transitions */
+    --transition-smooth: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    --border-radius-lg: 24px;
+    --border-radius-md: 12px;
+}
+
+/* Dark Theme Palette (Default) */
+[data-theme="dark"] {
+    --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+    --panel-bg: rgba(30, 41, 59, 0.45);
+    --panel-border: rgba(255, 255, 255, 0.08);
+    --panel-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    
+    --btn-num-bg: rgba(255, 255, 255, 0.04);
+    --btn-num-hover: rgba(255, 255, 255, 0.09);
+    --btn-operator-bg: rgba(99, 102, 241, 0.15);
+    --btn-operator-hover: rgba(99, 102, 241, 0.3);
+    --btn-operator-text: #818cf8;
+    --btn-cmd-bg: rgba(244, 63, 94, 0.1);
+    --btn-cmd-hover: rgba(244, 63, 94, 0.25);
+    --btn-cmd-text: #fb7185;
+    --btn-equal-bg: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+    --btn-equal-hover: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
+    
+    --glass-blur: blur(20px);
+}
+
+/* Light Theme Palette */
+[data-theme="light"] {
+    --bg-gradient: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+    --panel-bg: rgba(255, 255, 255, 0.65);
+    --panel-border: rgba(0, 0, 0, 0.06);
+    --panel-shadow: 0 20px 40px rgba(15, 23, 42, 0.08);
+    
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    
+    --btn-num-bg: rgba(0, 0, 0, 0.03);
+    --btn-num-hover: rgba(0, 0, 0, 0.07);
+    --btn-operator-bg: rgba(79, 70, 229, 0.08);
+    --btn-operator-hover: rgba(79, 70, 229, 0.18);
+    --btn-operator-text: #4f46e5;
+    --btn-cmd-bg: rgba(225, 29, 72, 0.08);
+    --btn-cmd-hover: rgba(225, 29, 72, 0.18);
+    --btn-cmd-text: #e11d48;
+    --btn-equal-bg: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+    --btn-equal-hover: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
+    
+    --glass-blur: blur(16px);
+}
+
+/* ==========================================================================
+   Global Resets & Layout Rules
+   ========================================================================== */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: var(--bg-gradient);
+    padding: 20px;
+    transition: background var(--transition-smooth);
+    overflow-x: hidden;
+}
+
+/* Glassmorphism Structural Envelope */
+.calculator-container {
+    width: 100%;
+    max-width: 440px;
+    background: var(--panel-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--panel-shadow);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    transition: max-width var(--transition-smooth), var(--transition-smooth);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Expanded state signature when scientific mode or history is functional */
+.calculator-container.expanded-sci {
+    max-width: 760px;
+}
+.calculator-container.expanded-history {
+    max-width: 800px;
+}
+.calculator-container.expanded-sci.expanded-history {
+    max-width: 1100px;
+}
+
+/* Header Utilities Layout */
+.calc-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Workspace Layout Split Manager */
+.calc-workspace {
+    display: flex;
+    gap: 24px;
+    width: 100%;
+}
+
+.calc-main-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0; /* Clear flex structural clipping context */
+}
+
+/* ==========================================================================
+   Display Interface Design
+   ========================================================================== */
+.calc-display {
+    background: rgba(0, 0, 0, 0.15);
+    border-radius: var(--border-radius-md);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    min-height: 140px;
+    justify-content: flex-end;
+    position: relative;
+    border: 1px solid var(--panel-border);
+}
+
+.display-memory {
+    position: absolute;
+    top: 12px;
+    left: 16px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--btn-operator-text);
+    font-family: var(--font-mono);
+}
+
+.display-expression {
+    font-family: var(--font-mono);
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    min-height: 1.5em;
+    word-wrap: break-word;
+    word-break: break-all;
+    text-align: right;
+    width: 100%;
+    margin-bottom: 8px;
+    overflow-y: auto;
+    max-height: 60px;
+}
+
+.display-result-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.display-error {
+    font-size: 0.85rem;
+    color: var(--btn-cmd-text);
+    font-weight: 500;
+}
+
+.display-result {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-family: var(--font-mono);
+    font-size: 2.2rem;
+    font-weight: 500;
+    color: var(--text-main);
+    text-align: right;
+    width: 100%;
+}
+
+/* ==========================================================================
+   Interactive Keypads Grid Controls
+   ========================================================================== */
+.keypad {
+    display: grid;
+    gap: 10px;
+}
+
+.memory-pad {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.standard-pad {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.scientific-pad {
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid var(--panel-border);
+    padding-top: 14px;
+}
+
+/* Button Base Styles */
+.btn {
+    border: 1px solid transparent;
+    background: var(--btn-num-bg);
+    color: var(--text-main);
+    padding: 18px 10px;
+    font-size: 1.15rem;
+    font-weight: 500;
+    border-radius: var(--border-radius-md);
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    user-select: none;
+}
+
+.btn:hover {
+    background: var(--btn-num-hover);
+    transform: translateY(-1px);
+}
+
+.btn:active {
+    transform: translateY(1px);
+}
+
+/* Specialized Button Semantics */
+.btn-operator {
+    background: var(--btn-operator-bg);
+    color: var(--btn-operator-text);
+    font-weight: 600;
+}
+.btn-operator:hover { background: var(--btn-operator-hover); }
+
+.btn-cmd {
+    background: var(--btn-cmd-bg);
+    color: var(--btn-cmd-text);
+}
+.btn-cmd:hover { background: var(--btn-cmd-hover); }
+
+.btn-sci {
+    font-size: 0.95rem;
+    background: rgba(255, 255, 255, 0.01);
+    color: var(--text-muted);
+}
+.btn-sci:hover {
+    color: var(--text-main);
+    background: var(--btn-num-hover);
+}
+
+.btn-mem {
+    font-size: 0.85rem;
+    padding: 8px 4px;
+    color: var(--text-muted);
+    background: transparent;
+}
+.btn-mem:hover { color: var(--btn-operator-text); }
+
+.btn-equal {
+    grid-column: span 4;
+    background: var(--btn-equal-bg);
+    color: #ffffff;
+    font-weight: 600;
+    border: none;
+    border-radius: var(--border-radius-md);
+    padding: 16px;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    font-size: 1.3rem;
+}
+.btn-equal:hover {
+    background: var(--btn-equal-hover);
+    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.4);
+}
+
+/* ==========================================================================
+   Button Shared Component Utilities
+   ========================================================================== */
+.icon-btn, .text-btn {
+    background: transparent;
+    border: none;
+    outline: none;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: var(--transition-smooth);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.icon-btn:hover, .text-btn:hover { color: var(--text-main); }
+
+.icon-btn svg {
+    width: 20px;
+    height: 20px;
+}
+
+.text-btn {
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.05);
+}
+.text-btn:hover { background: rgba(255, 255, 255, 0.1); }
+.text-btn.warning { color: var(--btn-cmd-text); }
+
+/* Theme Icon Triggers switches toggle classes */
+[data-theme="dark"] .sun-icon { display: block; }
+[data-theme="dark"] .moon-icon { display: none; }
+[data-theme="light"] .sun-icon { display: none; }
+[data-theme="light"] .moon-icon { display: block; }
+
+/* ==========================================================================
+   History Sidebar Component Layout Panel
+   ========================================================================== */
+.history-panel {
+    width: 280px;
+    border-left: 1px solid var(--panel-border);
+    padding-left: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    animation: slideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--text-main);
+}
+
+.history-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-height: 480px;
+    padding-right: 4px;
+}
+
+.history-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    padding: 8px;
+    border-radius: var(--border-radius-md);
+    cursor: pointer;
+    transition: var(--transition-smooth);
+}
+.history-item:hover {
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.history-item-expr {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    text-align: right;
+}
+
+.history-item-res {
+    font-family: var(--font-mono);
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--text-main);
+}
+
+/* Utility Functional Structural Classes */
+.hidden { display: none !important; }
+
+/* Accessibility & Keyboard Support Focus Focus Rings */
+.btn:focus-visible, button:focus-visible {
+    outline: 2px solid var(--btn-operator-text);
+    outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Responsive Adaptations Media Queries
+   ========================================================================== */
+@media (min-width: 600px) {
+    .calculator-container.expanded-sci .scientific-pad {
+        grid-template-columns: repeat(3, 1fr);
+        border-top: none;
+        padding-top: 0;
+        border-left: 1px solid var(--panel-border);
+        padding-left: 14px;
+    }
+    .calculator-container.expanded-sci .calc-main-panel {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+    .calculator-container.expanded-sci .calc-display,
+    .calculator-container.expanded-sci .memory-pad,
+    .calculator-container.expanded-sci .standard-pad {
+        width: 100%;
+    }
+    .calculator-container.expanded-sci .standard-pad {
+        flex: 1;
+        min-width: 260px;
+    }
+    .calculator-container.expanded-sci .scientific-pad {
+        width: 200px;
+    }
+}
+
+@media (max-width: 599px) {
+    body { padding: 10px; }
+    .calculator-container { max-width: 100%; border-radius: 16px; padding: 16px; }
+    .calculator-container.expanded-sci, 
+    .calculator-container.expanded-history { max-width: 100%; }
+    .calc-workspace { flex-direction: column; }
+    .history-panel { width: 100%; border-left: none; border-top: 1px solid var(--panel-border); padding-left: 0; padding-top: 16px; }
+    .btn { padding: 14px 8px; font-size: 1.05rem; }
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+}
